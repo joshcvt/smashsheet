@@ -140,10 +140,14 @@ Apps Script API turned on at https://script.google.com/home/usersettings.
 
 ```sh
 cd appsscript
-clasp create --type sheets --parentId <spreadsheet id> --title smashsheet --rootDir .   # first time only
+clasp create --parentId <spreadsheet id> --title smashsheet --rootDir .   # first time only
 git checkout appsscript.json   # clasp create overwrites it
 ./push.sh                      # regenerates Config.js from ../config.json and pushes
 ```
+
+Don't add `--type sheets` to `clasp create`: with it, clasp ignores `--parentId` and
+attaches the project to a brand-new spreadsheet instead. Check that `parentId` in
+`.clasp.json` is your spreadsheet's ID.
 
 `Config.js` and `.clasp.json` are gitignored: `Config.js` holds your settings
 and token, and `.clasp.json` holds the script's ID.
