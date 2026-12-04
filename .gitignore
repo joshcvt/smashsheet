@@ -5,3 +5,8 @@ service-account*.json
 .venv/
 __pycache__/
 *.log
+
+# Apps Script
+appsscript/Config.js
+appsscript/.clasp.json
+appsscript/node_modules/

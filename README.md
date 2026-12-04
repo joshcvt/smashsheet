@@ -105,3 +105,45 @@ into `config.json`. It uses one or two Smashrun calls.
 .venv/bin/python smashsheet.py                # do it
 ./run.sh                                      # same, appending to smashsheet.log
 ```
+
+## Apps Script version (`appsscript/`)
+
+The same sync, ported to Google Apps Script so it runs on Google's servers and
+needs neither the Pi nor a service account. It reads the same `config.json`,
+plus these optional keys:
+
+- `trigger_hours`: hours of the day to run (default `[9, 14, 21]`; Google runs
+  each within about 15 minutes of the hour)
+- `time_zone`: time zone for those hours (default: the script's, `America/New_York`)
+- `notify_email`: where failure emails go (default: the script owner)
+
+### Deploying
+
+Needs [clasp](https://github.com/google/clasp) logged in (`clasp login`) and the
+Apps Script API turned on at https://script.google.com/home/usersettings.
+
+```sh
+cd appsscript
+clasp create --type standalone --title smashsheet --rootDir .   # first time only
+git checkout appsscript.json                                    # clasp create overwrites it
+./push.sh        # regenerates Config.js from ../config.json and pushes
+```
+
+`Config.js` and `.clasp.json` are gitignored: `Config.js` holds your settings
+and token, and `.clasp.json` holds the script's ID.
+
+Then, once, open the project (`clasp open-script`), pick **setup** in the
+function menu, and click **Run**. Google asks you to approve the script's
+access; it's your own unverified script, so expect an "unverified app"
+warning. `setup` installs the daily triggers and does a dry run you can see in
+the execution log. Run **dryRun** any time to check without writing.
+
+### Failures
+
+If a scheduled run fails, the script emails you, with fix-up steps when
+the Smashrun token has expired. It then rethrows the error so Google's own
+trigger-failure email fires too. To swap in a new token without pushing, set
+script property `smashrun_access_token` (Project Settings → Script
+Properties); it overrides `config.json`.
+
+The `--learn-standard` command is Python-only: run it locally, then `./push.sh`.
