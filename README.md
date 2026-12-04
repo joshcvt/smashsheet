@@ -108,14 +108,30 @@ into `config.json`. It uses one or two Smashrun calls.
 
 ## Apps Script version (`appsscript/`)
 
-The same sync, ported to Google Apps Script so it runs on Google's servers and
-needs neither the Pi nor a service account. It reads the same `config.json`,
-plus these optional keys:
+The same sync, ported to Google Apps Script and attached to the spreadsheet
+itself, so it runs on Google's servers and needs neither the Pi nor a service
+account. It reads the same `config.json` (except `spreadsheet_id`: it always
+uses the spreadsheet it's attached to), plus these optional keys:
 
 - `trigger_hours`: hours of the day to run (default `[9, 14, 21]`; Google runs
   each within about 15 minutes of the hour)
 - `time_zone`: time zone for those hours (default: the script's, `America/New_York`)
 - `notify_email`: where failure emails go (default: the script owner)
+- `standard_run.checkpoint_count`: checkpoints to learn (default 10)
+
+### The smashsheet menu
+
+The project adds a **smashsheet** menu to the spreadsheet:
+
+- **Learn route from this row**: select a row that was your standard run (it
+  must have GPS and be the only GPS run that day), and it saves that run's
+  start point and checkpoints. Learned values are stored in the script's
+  properties and override `config.json`.
+- **Dry run now**: shows what a run would add, without writing.
+- **Set Smashrun token…**: paste a new token from
+  https://api.smashrun.com/v1/explorer. It's checked against Smashrun before
+  it's saved, and it overrides `config.json`.
+- **Install schedule**: (re)creates the daily triggers.
 
 ### Deploying
 
@@ -124,26 +140,22 @@ Apps Script API turned on at https://script.google.com/home/usersettings.
 
 ```sh
 cd appsscript
-clasp create --type standalone --title smashsheet --rootDir .   # first time only
-git checkout appsscript.json                                    # clasp create overwrites it
-./push.sh        # regenerates Config.js from ../config.json and pushes
+clasp create --type sheets --parentId <spreadsheet id> --title smashsheet --rootDir .   # first time only
+git checkout appsscript.json   # clasp create overwrites it
+./push.sh                      # regenerates Config.js from ../config.json and pushes
 ```
 
 `Config.js` and `.clasp.json` are gitignored: `Config.js` holds your settings
 and token, and `.clasp.json` holds the script's ID.
 
-Then, once, open the project (`clasp open-script`), pick **setup** in the
-function menu, and click **Run**. Google asks you to approve the script's
-access; it's your own unverified script, so expect an "unverified app"
-warning. `setup` installs the daily triggers and does a dry run you can see in
-the execution log. Run **dryRun** any time to check without writing.
+Then, once, open the spreadsheet, choose **Extensions → Apps Script**, pick
+**setup** in the function menu, and click **Run**. Google asks you to approve
+the script's access; it's your own unverified script, so expect an
+"unverified app" warning. `setup` installs the daily triggers and does a dry
+run you can see in the execution log. Reload the spreadsheet to get the menu.
 
 ### Failures
 
 If a scheduled run fails, the script emails you, with fix-up steps when
 the Smashrun token has expired. It then rethrows the error so Google's own
-trigger-failure email fires too. To swap in a new token without pushing, set
-script property `smashrun_access_token` (Project Settings → Script
-Properties); it overrides `config.json`.
-
-The `--learn-standard` command is Python-only: run it locally, then `./push.sh`.
+trigger-failure email fires too.
