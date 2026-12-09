@@ -12,6 +12,8 @@ blank row:
 - **Run time** (`h:mm:ss`) and **distance in km**.
 - Any columns listed in `copy_from_previous_row` (e.g. a shoe key).
 - Any `row_formulas` (`{r}` is replaced with the row number).
+- Any `set_on_add` values, fixed text written on every row the script adds
+  (e.g. `{"J": "/auto-added"}` to mark them in a flags column).
 - If `standard_run` is enabled and the run looks like it: its `set_columns`.
 
 It never inserts a run older than the last logged row into the middle of the sheet.

@@ -397,6 +397,8 @@ function writeRun_(sh, layout, target, prev, deltaDays, runTime, km, extra) {
   Object.keys(prev.copy).forEach(function (c) { values[c] = prev.copy[c]; });
   var formulas = layout.row_formulas || {};
   Object.keys(formulas).forEach(function (c) { values[c] = formulas[c].split('{r}').join(String(target)); });
+  var onAdd = layout.set_on_add || {}; // e.g. a marker in a flags column
+  Object.keys(onAdd).forEach(function (c) { values[c] = onAdd[c]; });
   Object.keys(extra).forEach(function (c) { values[c] = extra[c]; });
   Object.keys(values).forEach(function (c) {
     sh.sheet.getRange(c + target).setValue(values[c]); // strings are parsed as if typed

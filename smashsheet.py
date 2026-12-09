@@ -324,6 +324,7 @@ class Sheet:
         }
         values.update(prev["copy"])
         values.update({col: f.replace("{r}", str(t)) for col, f in self.formulas.items()})
+        values.update(self.layout.get("set_on_add", {}))  # e.g. a marker in a flags column
         values.update(extra)
         data = [{"range": "%s!%s%d" % (self.tab, col, t), "values": [[v]]}
                 for col, v in values.items()]

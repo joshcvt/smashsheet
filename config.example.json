@@ -16,6 +16,7 @@
   "sheet_layout": {
     "columns": {"date": "A", "run_time": "B", "km": "C"},
     "copy_from_previous_row": [],
+    "set_on_add": {"J": "/auto-added"},
     "row_formulas": {
       "D": "=B{r}/C{r}",
       "E": "=C{r}/1.609344"
